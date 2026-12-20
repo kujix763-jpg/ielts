@@ -3,696 +3,1339 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>IELTS 20-Day Challenge</title>
+  <title>20-Day IELTS Challenge — iOS Ecosystem</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            'ios': '0 4px 24px -4px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04)',
+            'ios-dark': '0 8px 32px -4px rgba(0, 0, 0, 0.45)',
+          }
+        }
+      }
+    };
+  </script>
   <style>
     :root {
-      --bg: #0b0b10;
-      --surface: #15151f;
-      --surface-2: #1e1e2c;
-      --text: #f5f5fa;
-      --muted: #9b9bb0;
-      --accent: #6d5dfc;
-      --accent-2: #22c55e;
-      --danger: #ef4444;
-      --border: rgba(255,255,255,0.09);
-      --tab-h: 68px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
-    body.light {
-      --bg: #f2f2f7;
-      --surface: #ffffff;
-      --surface-2: #ebebf0;
-      --text: #111118;
-      --muted: #636372;
-      --border: rgba(0,0,0,0.08);
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
+    html, body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 16px);
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
     }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      backdrop-filter: blur(18px);
-      background: color-mix(in srgb, var(--bg) 82%, transparent);
-      border-bottom: 1px solid var(--border);
-      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+    /* Custom scrollbar hidden for clean iOS feel */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Haptic tap feedback */
+    .tap-scale {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
     }
-    .title-wrap h1 { margin: 0; font-size: 20px; font-weight: 700; }
-    .title-wrap p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-    .icon-btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+    .tap-scale:active {
+      transform: scale(0.96);
+      opacity: 0.88;
     }
-    main { padding: 14px 16px; max-width: 680px; margin: 0 auto; }
-    .chips {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      scrollbar-width: none;
+
+    /* Smooth ring animation */
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
     }
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 7px 13px;
-      font-size: 13px;
-      white-space: nowrap;
-      cursor: pointer;
+
+    /* Frosted Glass */
+    .glass-light {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
     }
-    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 12px;
+    .dark .glass-dark {
+      background: rgba(24, 24, 28, 0.78);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
     }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    input, select, textarea {
-      width: 100%;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 14px;
-      font-family: inherit;
+
+    /* Desktop iPhone frame */
+    @media (min-width: 640px) {
+      .iphone-shell {
+        box-shadow:
+          0 0 0 11px #1c1c1e,
+          0 0 0 13px #3a3a3c,
+          0 28px 65px -12px rgba(0, 0, 0, 0.38);
+      }
+      .dark .iphone-shell {
+        box-shadow:
+          0 0 0 11px #111113,
+          0 0 0 13px #2c2c2e,
+          0 28px 75px -10px rgba(0, 0, 0, 0.75);
+      }
     }
-    textarea { min-height: 78px; resize: vertical; }
-    label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
-    .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+
+    /* Toast animation */
+    @keyframes toastIn {
+      0% { opacity: 0; transform: translate(-50%, 16px) scale(0.94); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
     }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-soft { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: color-mix(in srgb, var(--danger) 18%, transparent); color: #fca5a5; }
-    .photo-preview {
-      width: 100%;
-      max-height: 260px;
-      object-fit: cover;
-      border-radius: 12px;
-      margin-top: 8px;
-      border: 1px solid var(--border);
+    .toast-anim {
+      animation: toastIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .badge {
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      color: var(--muted);
-      font-weight: 600;
+
+    /* View fade */
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .badge.ok { background: color-mix(in srgb, var(--accent-2) 18%, transparent); color: #86efac; }
-    .badge.fix { background: color-mix(in srgb, var(--danger) 18%, transparent); color: #fca5a5; }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .stat {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
-      text-align: center;
-    }
-    .stat strong { display: block; font-size: 18px; }
-    .stat span { font-size: 11px; color: var(--muted); }
-    .muted { color: var(--muted); font-size: 13px; }
-    .hidden { display: none; }
-    nav.tabbar {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      z-index: 30;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      background: color-mix(in srgb, var(--surface) 92%, transparent);
-      backdrop-filter: blur(20px);
-      border-top: 1px solid var(--border);
-      padding-bottom: env(safe-area-inset-bottom);
-    }
-    .tab {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      height: var(--tab-h);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tab.active { color: var(--accent); }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(0,0,0,0.65);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 680px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border-top-left-radius: 22px;
-      border-top-right-radius: 22px;
-      padding: 16px 16px calc(22px + env(safe-area-inset-bottom));
+    .view-enter {
+      animation: viewFade 0.22s ease-out forwards;
     }
   </style>
 </head>
-<body>
-  <header>
-    <div class="title-wrap">
-      <h1 id="headerTitle">Ошибки</h1>
-      <p>20 дек 2026 – 8 янв 2027 · Target 7.5–8.0</p>
+<body class="bg-slate-200 dark:bg-black text-slate-900 dark:text-slate-100 min-h-screen flex items-center justify-center sm:py-6 transition-colors duration-300">
+
+  <!-- iPhone Frame Wrapper (Full viewport on mobile, centered frame on desktop) -->
+  <div id="appShell" class="iphone-shell relative w-full sm:max-w-[430px] h-[100dvh] sm:h-[880px] sm:max-h-[92vh] sm:rounded-[48px] bg-[#F2F2F7] dark:bg-[#000000] flex flex-col overflow-hidden">
+
+    <!-- Desktop-only Dynamic Island + Status Bar -->
+    <div class="hidden sm:flex items-center justify-between px-7 pt-3 pb-1 shrink-0 z-30 select-none bg-[#F2F2F7]/90 dark:bg-black/90">
+      <span id="statusClock" class="text-[13px] font-semibold tracking-tight">20:37</span>
+      <div class="w-[104px] h-[28px] bg-black rounded-full flex items-center justify-end pr-2.5 gap-1.5 shadow-inner border border-white/10">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#1a1a24] border border-white/10"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400/80"></span>
+      </div>
+      <div class="flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
+        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M2 18h2v-4H2v4zm4 0h2v-7H6v7zm4 0h2v-10h-2v10zm4 0h2V5h-2v13zm4 0h2V2h-2v16z"/></svg>
+        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm-4.95-2.12a7 7 0 0 1 9.9 0l-1.41 1.41a5 5 0 0 0-7.08 0l-1.41-1.41zm-3.53-3.54a12 12 0 0 1 16.96 0l-1.41 1.41a10 10 0 0 0-14.14 0l-1.41-1.41z"/></svg>
+        <div class="w-5 h-2.5 rounded-[3px] border border-current p-[1px] flex items-center"><div class="h-full w-4/5 bg-current rounded-[1px]"></div></div>
+      </div>
     </div>
-    <div class="row">
-      <button class="icon-btn" id="themeBtn" type="button">Тема</button>
-    </div>
-  </header>
 
-  <main>
-    <!-- TAB 1: TODAY -->
-    <section id="tab-today" class="tab-panel hidden">
-      <div class="card">
-        <div class="row-between">
-          <strong>Сегодняшний фокус</strong>
-          <span class="badge" id="dayLabel">День 1 · 20 дек</span>
+    <!-- Top Frosted Header -->
+    <header class="glass-light glass-dark border-b border-black/5 dark:border-white/10 px-4 py-3 flex items-center justify-between shrink-0 z-20" style="padding-top: max(12px, var(--safe-top));">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 id="headerTitle" class="text-[20px] font-bold tracking-tight truncate">Сегодня</h1>
+          <span id="countdownBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/12 text-indigo-600 dark:bg-indigo-400/20 dark:text-indigo-300 whitespace-nowrap">
+            21 день до IELTS
+          </span>
         </div>
-        <p class="muted" style="margin:8px 0 10px;">
-          Режим Writing Lab заменяет самостоятельное письмо в день занятия. Сразу фиксируйте фото-ошибки и завершённые тесты в «Прогрессе».
-        </p>
-        <div class="row">
-          <button class="btn btn-primary" type="button" onclick="openErrorModal('Writing')">+ Фото ошибки</button>
-          <button class="btn btn-soft" type="button" onclick="switchTab('progress')">+ Запись в Прогресс</button>
-        </div>
+        <p id="headerSubtitle" class="text-[12px] text-slate-500 dark:text-slate-400 truncate mt-0.5">20 дек 2026 – 8 янв 2027 · Target 7.5–8.0</p>
       </div>
-    </section>
+      <button id="themeToggle" aria-label="Сменить тему" class="tap-scale w-9 h-9 rounded-full bg-white/80 dark:bg-zinc-800/80 border border-black/5 dark:border-white/10 flex items-center justify-center shadow-sm shrink-0">
+        <svg id="sunIcon" class="w-4.5 h-4.5 text-amber-500 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg id="moonIcon" class="w-4.5 h-4.5 text-slate-700 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </header>
 
-    <!-- TAB 2: PLAN -->
-    <section id="tab-plan" class="tab-panel hidden">
-      <div class="card">
-        <strong>4 фазы челленджа</strong>
-        <p class="muted">01 Baseline (20–23 дек) · 02 Build (24–29 дек) · 03 Perform (30 дек – 4 янв) · 04 Taper (5–8 янв)</p>
-      </div>
-      <div id="planList"></div>
-    </section>
+    <!-- Main Scrollable Content -->
+    <main id="mainContent" class="flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-28 space-y-4">
+      <!-- Dynamic tab content renders here -->
+    </main>
 
-    <!-- TAB 3: WRITING -->
-    <section id="tab-writing" class="tab-panel hidden">
-      <div class="card">
-        <strong>Writing Lab — быстрый лог</strong>
-        <label>Тема / задание</label>
-        <input id="wTopic" placeholder="Например: Task 2 — Technology & Society" />
-        <label>Комментарий ментора / правка</label>
-        <textarea id="wNote" placeholder="Что исправить в абзаце или логике..."></textarea>
-        <div class="row" style="margin-top:10px;">
-          <button class="btn btn-primary" type="button" onclick="saveWritingLog()">Сохранить в лог</button>
-        </div>
+    <!-- Sticky Frosted Bottom Tab Bar -->
+    <nav class="glass-light glass-dark border-t border-black/10 dark:border-white/10 px-2 pt-2 pb-2 shrink-0 z-30 absolute bottom-0 left-0 right-0" style="padding-bottom: max(10px, var(--safe-bottom));">
+      <div class="grid grid-cols-5 gap-1">
+        <button data-tab="today" class="nav-btn tap-scale flex flex-col items-center justify-center py-1 rounded-2xl text-indigo-600 dark:text-indigo-400">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="4"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
+          <span class="text-[10px] font-semibold">Сегодня</span>
+        </button>
+        <button data-tab="plan" class="nav-btn tap-scale flex flex-col items-center justify-center py-1 rounded-2xl text-slate-500 dark:text-slate-400">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="7" cy="6" r="1.5" fill="currentColor"/><circle cx="14" cy="12" r="1.5" fill="currentColor"/><circle cx="10" cy="18" r="1.5" fill="currentColor"/></svg>
+          <span class="text-[10px] font-semibold">План</span>
+        </button>
+        <button data-tab="writing" class="nav-btn tap-scale flex flex-col items-center justify-center py-1 rounded-2xl text-slate-500 dark:text-slate-400">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span class="text-[10px] font-semibold">Writing</span>
+        </button>
+        <button data-tab="mistakes" class="nav-btn tap-scale flex flex-col items-center justify-center py-1 rounded-2xl text-slate-500 dark:text-slate-400">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg>
+          <span class="text-[10px] font-semibold">Ошибки</span>
+        </button>
+        <button data-tab="coach" class="nav-btn tap-scale flex flex-col items-center justify-center py-1 rounded-2xl text-slate-500 dark:text-slate-400">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span class="text-[10px] font-semibold">AI Коуч</span>
+        </button>
       </div>
-      <div id="writingList"></div>
-    </section>
+    </nav>
 
-    <!-- TAB 4: ERRORS (PHOTO-FIRST) -->
-    <section id="tab-errors" class="tab-panel">
-      <div class="chips" id="errorFilters">
-        <button class="chip active" data-filter="All" onclick="setErrorFilter('All', this)">All</button>
-        <button class="chip" data-filter="Listening" onclick="setErrorFilter('Listening', this)">Listening</button>
-        <button class="chip" data-filter="Reading" onclick="setErrorFilter('Reading', this)">Reading</button>
-        <button class="chip" data-filter="Writing" onclick="setErrorFilter('Writing', this)">Writing</button>
-        <button class="chip" data-filter="Speaking" onclick="setErrorFilter('Speaking', this)">Speaking</button>
-        <button class="chip" style="background:var(--accent);color:#fff;border-color:var(--accent);" onclick="openErrorModal('All')">+ Фото ошибки</button>
-      </div>
-      <div id="errorsList"></div>
-    </section>
-
-    <!-- TAB 5: PROGRESS -->
-    <section id="tab-progress" class="tab-panel hidden">
-      <div class="stats">
-        <div class="stat"><strong id="statToday">0</strong><span>Сегодня</span></div>
-        <div class="stat"><strong id="statWeek">0</strong><span>За 7 дней</span></div>
-        <div class="stat"><strong id="statFix">0</strong><span>На доработке</span></div>
-      </div>
-
-      <div class="card">
-        <strong>Добавить выполненное</strong>
-        <label>Тема</label>
-        <input id="pTopic" placeholder="Например: Cambridge 18 Test 2, Maps, Task 1" />
-        <div class="row">
-          <div style="flex:1;min-width:140px;">
-            <label>Тип</label>
-            <select id="pType">
-              <option value="Test">Test</option>
-              <option value="Homework">Homework</option>
-              <option value="Writing Lab">Writing Lab</option>
-              <option value="Mock">Mock</option>
-              <option value="Speaking">Speaking</option>
-            </select>
-          </div>
-          <div style="flex:1;min-width:140px;">
-            <label>Статус</label>
-            <select id="pStatus">
-              <option value="done">Выполнено</option>
-              <option value="fix">Нужно исправить</option>
-            </select>
-          </div>
-        </div>
-        <label>Текст / заметка (необязательно)</label>
-        <textarea id="pText" placeholder="Результат, балл, вывод или что нужно доработать..."></textarea>
-        <label>Фото работы / теста (необязательно)</label>
-        <div class="row">
-          <input type="file" id="pPhotoInput" accept="image/*" capture="environment" onchange="previewProgressPhoto(this)" />
-        </div>
-        <img id="pPhotoPreview" class="photo-preview hidden" alt="Превью" />
-        <div class="row" style="margin-top:10px;">
-          <button class="btn btn-primary" type="button" onclick="saveProgressEntry()">Сохранить в прогресс</button>
-          <button class="btn btn-soft hidden" id="pCancelEdit" type="button" onclick="resetProgressForm()">Отмена</button>
-        </div>
-      </div>
-
-      <div class="chips" id="progressFilters">
-        <button class="chip active" data-pfilter="all" onclick="setProgressFilter('all', this)">Все</button>
-        <button class="chip" data-pfilter="today" onclick="setProgressFilter('today', this)">Сегодня</button>
-        <button class="chip" data-pfilter="week" onclick="setProgressFilter('week', this)">Неделя</button>
-        <button class="chip" data-pfilter="fix" onclick="setProgressFilter('fix', this)">Нужно исправить</button>
-      </div>
-      <div id="progressList"></div>
-    </section>
-  </main>
-
-  <!-- PHOTO ERROR MODAL -->
-  <div class="modal-backdrop" id="errorModal">
-    <div class="modal">
-      <div class="row-between">
-        <strong>Добавить фото-ошибку</strong>
-        <button class="icon-btn" type="button" onclick="closeErrorModal()">Закрыть</button>
-      </div>
-      <label>Секция</label>
-      <select id="eSection">
-        <option value="Listening">Listening</option>
-        <option value="Reading">Reading</option>
-        <option value="Writing">Writing</option>
-        <option value="Speaking">Speaking</option>
-      </select>
-      <label>Сфотографировать или выбрать из галереи</label>
-      <input type="file" id="ePhotoInput" accept="image/*" capture="environment" onchange="previewErrorPhoto(this)" />
-      <img id="ePhotoPreview" class="photo-preview hidden" alt="Фото ошибки" />
-      <label>Короткая заметка (необязательно)</label>
-      <input id="eNote" placeholder="Например: ловушка на карте, забыл why" />
-      <div class="row" style="margin-top:12px;">
-        <button class="btn btn-primary" style="flex:1;" type="button" onclick="saveErrorPhoto()">Сохранить в Ошибки и Прогресс</button>
-      </div>
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed sm:absolute bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900/92 dark:bg-white/95 text-white dark:text-slate-900 text-[13px] font-medium shadow-lg whitespace-nowrap toast-anim">
+      Скопировано!
     </div>
   </div>
 
-  <nav class="tabbar">
-    <button class="tab" data-tab="today" onclick="switchTab('today')"><span>Сегодня</span></button>
-    <button class="tab" data-tab="plan" onclick="switchTab('plan')"><span>План</span></button>
-    <button class="tab" data-tab="writing" onclick="switchTab('writing')"><span>Writing</span></button>
-    <button class="tab active" data-tab="errors" onclick="switchTab('errors')"><span>Ошибки</span></button>
-    <button class="tab" data-tab="progress" onclick="switchTab('progress')"><span>Прогресс</span></button>
-  </nav>
+  <!-- Modal Container -->
+  <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modalSheet" class="w-full sm:max-w-[400px] bg-white dark:bg-zinc-900 rounded-t-[28px] sm:rounded-[28px] p-5 max-h-[88vh] overflow-y-auto shadow-2xl border border-black/5 dark:border-white/10">
+      <!-- Dynamic modal content -->
+    </div>
+  </div>
 
   <script>
-    const DB_NAME = 'ielts_challenge_db';
-    const STORE_ERRORS = 'errors';
-    const STORE_PROGRESS = 'progress';
-    const STORE_WRITING = 'writing';
-    let db;
-    let errorFilter = 'All';
-    let progressFilter = 'all';
-    let currentErrorPhoto = '';
-    let currentProgressPhoto = '';
-    let editingProgressId = null;
+    /*************************************************************
+     * DATA: 20-Day IELTS Challenge Plan (Dec 20, 2026 - Jan 8, 2027)
+     * Includes early Task 1 integration on Day 8 & Day 12.
+     *************************************************************/
+    const PHASES = [
+      { id: 'all', label: 'Все', color: 'slate' },
+      { id: 'baseline', label: '01. Baseline', color: 'blue' },
+      { id: 'build', label: '02. Build', color: 'emerald' },
+      { id: 'perform', label: '03. Perform', color: 'amber' },
+      { id: 'taper', label: '04. Taper', color: 'purple' }
+    ];
 
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = (e) => {
-          const d = e.target.result;
-          if (!d.objectStoreNames.contains(STORE_ERRORS)) d.createObjectStore(STORE_ERRORS, { keyPath: 'id', autoIncrement: true });
-          if (!d.objectStoreNames.contains(STORE_PROGRESS)) d.createObjectStore(STORE_PROGRESS, { keyPath: 'id', autoIncrement: true });
-          if (!d.objectStoreNames.contains(STORE_WRITING)) d.createObjectStore(STORE_WRITING, { keyPath: 'id', autoIncrement: true });
-        };
-        req.onsuccess = () => { db = req.result; resolve(db); };
-        req.onerror = () => reject(req.error);
-      });
-    }
+    const PHASE_META = {
+      baseline: { label: '01. Baseline', badge: 'bg-blue-500/12 text-blue-700 dark:bg-blue-400/20 dark:text-blue-300', dot: 'bg-blue-500' },
+      build: { label: '02. Build', badge: 'bg-emerald-500/12 text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-300', dot: 'bg-emerald-500' },
+      perform: { label: '03. Perform', badge: 'bg-amber-500/12 text-amber-700 dark:bg-amber-400/20 dark:text-amber-300', dot: 'bg-amber-500' },
+      taper: { label: '04. Taper', badge: 'bg-purple-500/12 text-purple-700 dark:bg-purple-400/20 dark:text-purple-300', dot: 'bg-purple-500' }
+    };
 
-    function idbAdd(store, item) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(store, 'readwrite');
-        const req = tx.objectStore(store).add(item);
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
+    const TIME_MODES = {
+      full: { label: 'Полный (120м)', rule: 'Полный план дня из PDF: глубокий разбор ошибок и речь вслух.' },
+      light: { label: 'Лайт (75м)', rule: 'Школьный режим: 25м Writing Lab + 25м фокус + 15м речь + 10м ошибки. Без долгов!' },
+      emergency: { label: 'Аварийный (45м)', rule: 'Минимум выживания: 25м практика + 10м вслух + 10м разбор. Сохраняем ритм.' }
+    };
 
-    function idbPut(store, item) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(store, 'readwrite');
-        const req = tx.objectStore(store).put(item);
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    function idbDelete(store, id) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(store, 'readwrite');
-        const req = tx.objectStore(store).delete(id);
-        req.onsuccess = () => resolve();
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    function idbGetAll(store) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(store, 'readonly');
-        const req = tx.objectStore(store).getAll();
-        req.onsuccess = () => resolve(req.result.sort((a, b) => b.createdAt - a.createdAt));
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    function compressImage(file, maxW = 960, quality = 0.72) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxW / img.width);
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function switchTab(name) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById('tab-' + name).classList.remove('hidden');
-      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
-      const titles = { today: 'Сегодня', plan: 'План', writing: 'Writing', errors: 'Ошибки', progress: 'Прогресс' };
-      document.getElementById('headerTitle').textContent = titles[name] || 'IELTS';
-      if (name === 'errors') renderErrors();
-      if (name === 'progress') renderProgress();
-      if (name === 'writing') renderWriting();
-      if (name === 'plan') renderPlan();
-    }
-
-    function openErrorModal(section) {
-      if (section && section !== 'All') document.getElementById('eSection').value = section;
-      currentErrorPhoto = '';
-      document.getElementById('ePhotoInput').value = '';
-      document.getElementById('ePhotoPreview').classList.add('hidden');
-      document.getElementById('eNote').value = '';
-      document.getElementById('errorModal').classList.add('open');
-    }
-
-    function closeErrorModal() {
-      document.getElementById('errorModal').classList.remove('open');
-    }
-
-    async function previewErrorPhoto(input) {
-      if (!input.files || !input.files[0]) return;
-      currentErrorPhoto = await compressImage(input.files[0]);
-      const img = document.getElementById('ePhotoPreview');
-      img.src = currentErrorPhoto;
-      img.classList.remove('hidden');
-    }
-
-    async function saveErrorPhoto() {
-      const section = document.getElementById('eSection').value;
-      const note = document.getElementById('eNote').value.trim();
-      const now = Date.now();
-      await idbAdd(STORE_ERRORS, { section, note, photo: currentErrorPhoto, fixed: false, createdAt: now });
-      await idbAdd(STORE_PROGRESS, {
-        topic: note || `${section} — фото-ошибка`,
-        type: 'Error Photo',
-        status: 'fix',
-        text: note ? `Секция: ${section}. ${note}` : `Добавлено фото ошибки (${section}).`,
-        photo: currentErrorPhoto,
-        createdAt: now
-      });
-      closeErrorModal();
-      renderErrors();
-    }
-
-    function setErrorFilter(filter, el) {
-      errorFilter = filter;
-      document.querySelectorAll('#errorFilters .chip[data-filter]').forEach(c => c.classList.remove('active'));
-      el.classList.add('active');
-      renderErrors();
-    }
-
-    async function renderErrors() {
-      const items = await idbGetAll(STORE_ERRORS);
-      const filtered = errorFilter === 'All' ? items : items.filter(i => i.section === errorFilter);
-      const container = document.getElementById('errorsList');
-      if (!filtered.length) {
-        container.innerHTML = `<div class="card" style="text-align:center;"><p class="muted">Ошибок по фильтру «${errorFilter}» пока нет. Нажмите «+ Фото ошибки».</p></div>`;
-        return;
+    const DAYS = [
+      {
+        day: 1, date: 'Вс, 20 дек', phase: 'baseline', title: 'Reading baseline + evidence',
+        focus: 'Найти реальный балл Reading и типы ошибок',
+        output: 'Reading baseline + 3 recurring error patterns + 5 useful phrases',
+        note: 'BBC Future / National Geographic: подчеркните 5 полезных фраз, не переводите каждое слово.',
+        tasks: [
+          { id: 'd1-wl', title: 'Writing Lab: урок / домашка или разбор прошлого эссе', full: 40, light: 25, emergency: 0, isWL: true },
+          { id: 'd1-rd', title: 'Reading diagnostic: полный тест (60м) или 2 текста точно', full: 45, light: 25, emergency: 25 },
+          { id: 'd1-err', title: 'Error analysis: строка-доказательство и почему неверно', full: 15, light: 10, emergency: 10 },
+          { id: 'd1-sp', title: 'Speaking with AI: "A skill you would like to learn"', full: 15, light: 10, emergency: 10 },
+          { id: 'd1-log', title: 'Daily log: балл, сложный тип вопросов, план на завтра', full: 5, light: 5, emergency: 0 }
+        ]
+      },
+      {
+        day: 2, date: 'Пн, 21 дек', phase: 'baseline', title: 'Listening baseline + shadowing',
+        focus: 'Разделить проблемы слуха, понимания, орфографии и ловушек',
+        output: 'Listening score + transcript notes + 5 expressions + recording',
+        note: 'BBC 6 Minute English: первый раз без текста, второй — с транскриптом.',
+        tasks: [
+          { id: 'd2-wl', title: 'Writing Lab: урок / домашка, сохранить правки ментора', full: 40, light: 25, emergency: 0, isWL: true },
+          { id: 'd2-ls', title: 'Listening diagnostic: тест целиком или Sections 2–3', full: 30, light: 25, emergency: 25 },
+          { id: 'd2-tr', title: 'Transcript analysis: ключ, перефраз и дистрактор', full: 20, light: 10, emergency: 10 },
+          { id: 'd2-pod', title: 'Podcast session: BBC 6 Minute English (5 фраз)', full: 20, light: 10, emergency: 0 },
+          { id: 'd2-sh', title: 'Speaking shadowing: 60–90 сек записи за диктором', full: 10, light: 5, emergency: 10 }
+        ]
+      },
+      {
+        day: 3, date: 'Вт, 22 дек', phase: 'baseline', title: 'Writing Task 2 baseline',
+        focus: 'Понять текущие ограничения Task 2 до применения правок',
+        output: 'One timed Task 2 essay + 3 priority weaknesses',
+        note: 'Не переписывайте всё эссе сразу. Выделите 3 главные слабости и сравните с ментором.',
+        tasks: [
+          { id: 'd3-wl', title: 'Writing Lab: урок по плану, логике абзацев и Task Response', full: 40, light: 25, emergency: 0, isWL: true },
+          { id: 'd3-w2', title: 'Task 2 baseline: эссе за 40 мин (5м план, 2м проверка)', full: 40, light: 30, emergency: 25 },
+          { id: 'd3-rev', title: 'Self-review + AI feedback по 4 критериям', full: 30, light: 10, emergency: 10 },
+          { id: 'd3-mb', title: 'Mistake Bank: 3 повторяющиеся ошибки и исправления', full: 10, light: 10, emergency: 10 }
+        ]
+      },
+      {
+        day: 4, date: 'Ср, 23 дек', phase: 'baseline', title: 'Speaking baseline + fluency',
+        focus: 'Оценить речь и снизить паузы из-за поиска слов',
+        output: 'Speaking recording + 2 improvement priorities',
+        note: 'Используйте промпт IELTS Speaking Examiner из вкладки AI Коуч.',
+        tasks: [
+          { id: 'd4-wl', title: 'Writing Lab: переписать 1 абзац по фидбеку ментора', full: 40, light: 25, emergency: 0, isWL: true },
+          { id: 'd4-sp', title: 'Speaking mock: Parts 1, 2 и 3 с таймером или AI', full: 25, light: 20, emergency: 25 },
+          { id: 'd4-fb', title: 'Feedback review: выбрать только 2 приоритета', full: 20, light: 10, emergency: 10 },
+          { id: 'd4-exp', title: 'Topic expansion: reason, explanation, example', full: 20, light: 10, emergency: 10 },
+          { id: 'd4-voc', title: 'Vocabulary recall: 5 фраз недели в устных предложениях', full: 15, light: 10, emergency: 0 }
+        ]
+      },
+      {
+        day: 5, date: 'Чт, 24 дек', phase: 'build', title: 'Reading: True/False/Not Given',
+        focus: 'Решать по тексту, а не по догадкам',
+        output: 'T/F/NG accuracy + 3-sentence spoken summary',
+        note: 'Различайте «not mentioned» и «probably true». Каждому ответу нужна строка.',
+        tasks: [
+          { id: 'd5-wl', title: 'Writing Lab: урок или правка 1 абзаца по чек-листу', full: 40, light: 25, emergency: 0, isWL: true },
+          { id: 'd5-rd', title: 'Targeted Reading: 10–14 вопросов T/F/NG', full: 25, light: 25, emergency: 25 },
+          { id: 'd5-rev', title: 'Review: agrees, contradicts или not given', full: 15, light: 10, emergency: 10 },
+          { id: 'd5-art', title: 'Article reading (500–800 слов) + 1 предложение на секцию', full: 20, light: 0, emergency: 0 },
+          { id: 'd5-sp', title: 'Speaking: главная идея статьи и своё мнение', full: 15, light: 10, emergency: 10 },
+          { id: 'd5-log', title: 'Daily log: точность и причина ошибок', full: 5, light: 5, emergency: 0 }
+        ]
+      },
+      {
+        day: 6, date: 'Пт, 25 дек', phase: 'build', title: 'Listening: maps & distractors',
+        focus: 'Ориентация на картах и защита от «совпадающих» слов',
+        output: 'One map set + personal list of direction phrases',
+        note: 'Фразы маршрута: opposite, adjacent to, beyond, at the corner, directly ahead.',
+        tasks: [
+          { id: 'd6-wl', title: 'Writing Lab: домашка или правка абзаца', full: 40, light: 25, emergency: 0, isWL: true },
+          { id: 'd6-map', title: 'Map practice: изучить старт, стороны света и метки', full: 25, light: 25, emergency: 25 },
+          { id: 'd6-tr', title: 'Replay & transcript: фразы направления и поправки', full: 15, light: 10, emergency: 10 },
+          { id: 'd6-pod', title: 'Podcast listening: gist + signposting language', full: 20, light: 0, emergency: 0 },
+          { id: 'd6-sp', title: 'Speaking: описать знакомый маршрут вслух', full: 15, light: 10, emergency: 10 },
+          { id: 'd6-log', title: 'Daily log: 1 рабочая стратегия для карт', full: 5, light: 5, emergency: 0 }
+        ]
+      },
+      {
+        day: 7, date: 'Сб, 26 дек', phase: 'build', title: 'Writing: argument development',
+        focus: 'Строить body paragraphs с ясной логикой',
+        output: 'Two paragraph plans + one improved paragraph',
+        note: 'Не навязывайте сложные слова. Точный естественный язык и логика ценнее шаблонов.',
+        tasks: [
+          { id: 'd7-wl', title: 'Writing Lab: живой урок / фидбек ментора (приоритет)', full: 50, light: 30, emergency: 25, isWL: true },
+          { id: 'd7-plan', title: 'Paragraph workshop: план 2 body paragraphs', full: 25, light: 20, emergency: 0 },
+          { id: 'd7-rw', title: 'Rewrite: улучшить 1 слабый абзац прошлого эссе', full: 15, light: 10, emergency: 10 },
+          { id: 'd7-sp', title: 'Speaking transfer: защитить те же идеи вслух с AI', full: 20, light: 10, emergency: 10 },
+          { id: 'd7-mb', title: 'Mistake Bank: 3 коллокации или исправленные модели', full: 10, light: 5, emergency: 0 }
+        ]
+      },
+      {
+        day: 8, date: 'Вс, 27 дек', phase: 'build', title: 'Headings + ранний Task 1',
+        focus: 'Понимать главную идею абзацев + старт графиков Task 1',
+        output: 'Paragraph map + мини-overview Task 1 + spoken summary',
+        note: 'Усиление плана: Task 1 добавлен раньше! Выделите только overview и 2 контраста.',
+        tasks: [
+          { id: 'd8-wl', title: 'Writing Lab: текущее задание или разбор фидбека', full: 40, light: 25, emergency: 0, isWL: true },
+          { id: 'd8-rd', title: 'Reading: matching headings / paragraph-info', full: 30, light: 20, emergency: 25 },
+          { id: 'd8-map', title: 'Paragraph map: функция каждого абзаца (3–6 слов)', full: 15, light: 5, emergency: 0 },
+          { id: 'd8-t1', title: 'Мини-Task 1 (ранний старт): overview + 2 сравнения', full: 15, light: 15, emergency: 10 },
+          { id: 'd8-sp', title: 'Speaking summary: пересказ текста за 60–90 сек', full: 15, light: 5, emergency: 10 },
+          { id: 'd8-log', title: 'Daily log: какой тип занял больше всего времени', full: 5, light: 5, emergency: 0 }
+        ]
+      },
+      {
+        day: 9, date: 'Пн, 28 дек', phase: 'build', title: 'Listening: Sections 3 & 4',
+        focus: 'Следить за академическим обсуждением и мнением спикеров',
+        output: 'Listening notes + 5 key points + spoken opinion',
+        note: 'Ловите сигналы смены мысли: however, actually, rather, although, instead.',
+        tasks: [
+          { id: 'd9-wl', title: 'Writing Lab: урок или домашка', full: 40, light: 25, emergency: 0, isWL: true },
+          { id: 'd9-ls', title: 'Focused Listening: Section 3 / Section 4', full: 30, light: 25, emergency: 25 },
+          { id: 'd9-dis', title: 'Distractor analysis: где спикер изменил решение', full: 15, light: 10, emergency: 10 },
+          { id: 'd9-pod', title: 'Podcast notes: 5 ключевых мыслей', full: 20, light: 5, emergency: 0 },
+          { id: 'd9-sp', title: 'Speaking: главный аргумент подкаста + своя позиция', full: 10, light: 5, emergency: 10 },
+          { id: 'd9-log', title: 'Daily log: 1 привычка слушания на улучшение', full: 5, light: 5, emergency: 0 }
+        ]
+      },
+      {
+        day: 10, date: 'Вт, 29 дек', phase: 'build', title: 'Speaking Parts 2–3 + сверка Writing',
+        focus: 'Говорить развёрнуто и структурировать абстрактные ответы',
+        output: 'Part 2 recording + 4 Part 3 answers + 2 Writing priorities',
+        note: 'Без заученных монологов: context → details → turning point → reflection.',
+        tasks: [
+          { id: 'd10-wl', title: 'Writing Lab: сверка 2 главных ошибок с ментором', full: 40, light: 25, emergency: 0, isWL: true },
+          { id: 'd10-p2', title: 'Part 2: 1 мин подготовка, 2 мин ответ (история)', full: 20, light: 15, emergency: 15 },
+          { id: 'd10-p3', title: 'Part 3: 4 абстрактных вопроса (claim, reason, example)', full: 20, light: 15, emergency: 10 },
+          { id: 'd10-rev', title: 'Recording review: паузы, повторы, грамматика', full: 15, light: 10, emergency: 10 },
+          { id: 'd10-voc', title: 'Vocabulary in context: 5 фраз в новых ответах', full: 15, light: 5, emergency: 10 },
+          { id: 'd10-ref', title: 'Reflection: 2 сильные и 2 слабые стороны', full: 10, light: 5, emergency: 0 }
+        ]
+      },
+      {
+        day: 11, date: 'Ср, 30 дек', phase: 'perform', title: 'Full Reading mock + deep review',
+        focus: 'Проверить Reading в реальном тайминге',
+        output: 'Full Reading score + error categories',
+        note: 'Если времени в обрез — защитите 60 мин полного теста, а Writing Lab сдвиньте на завтра.',
+        tasks: [
+          { id: 'd11-wl', title: 'Writing Lab: срочная задача или правки фидбека', full: 40, light: 15, emergency: 0, isWL: true },
+          { id: 'd11-rd', title: 'Full Reading test: все 3 текста за 60 мин без пауз', full: 60, light: 40, emergency: 25 },
+          { id: 'd11-err', title: 'Error log: locating, paraphrase, logic, vocab, timing', full: 15, light: 15, emergency: 10 },
+          { id: 'd11-sp', title: 'Speaking reset: короткий пересказ 1 текста', full: 5, light: 5, emergency: 10 }
+        ]
+      },
+      {
+        day: 12, date: 'Чт, 31 дек', phase: 'perform', title: 'Full Listening mock + лёгкий Task 1',
+        focus: 'Проверить стабильность Listening во всех 4 секциях',
+        output: 'Full Listening score + transcript notes + Task 1 outline',
+        note: '«Угаданный» правильный ответ — не знание. Разбирайте его как ошибку.',
+        tasks: [
+          { id: 'd12-wl', title: 'Writing Lab: курс или 15м разбор процесса Task 1', full: 35, light: 15, emergency: 0, isWL: true },
+          { id: 'd12-ls', title: 'Full Listening test: 4 секции без пауз', full: 40, light: 35, emergency: 25 },
+          { id: 'd12-tr', title: 'Transcript review: ошибки и угаданные ответы', full: 25, light: 15, emergency: 10 },
+          { id: 'd12-t1', title: 'Лёгкий Task 1: описать стадии процесса или схемы', full: 15, light: 5, emergency: 10 },
+          { id: 'd12-log', title: 'Daily log: самая слабая секция', full: 5, light: 5, emergency: 0 }
+        ]
+      },
+      {
+        day: 13, date: 'Пт, 1 янв', phase: 'perform', title: 'Writing Task 1: overview & compare',
+        focus: 'Чёткий, избирательный и логичный отчёт Task 1',
+        output: 'One timed Task 1 + improved overview sentence',
+        note: 'Для графиков выбирайте главное и сравнивайте, не перечисляйте каждую цифру.',
+        tasks: [
+          { id: 'd13-wl', title: 'Writing Lab: урок/фидбек по Task 1 или Task 2', full: 45, light: 25, emergency: 0, isWL: true },
+          { id: 'd13-plan', title: 'Task 1 planning: тренды, стадии, ключевые контрасты', full: 20, light: 15, emergency: 15 },
+          { id: 'd13-w1', title: 'Timed writing: написать Task 1 за 20 минут', full: 20, light: 20, emergency: 20 },
+          { id: 'd13-rev', title: 'Review: overview, времена, точность данных', full: 15, light: 10, emergency: 10 },
+          { id: 'd13-sp', title: 'Speaking: описать тренд вслух словами сравнения', full: 15, light: 5, emergency: 0 },
+          { id: 'd13-log', title: 'Daily log: сохранить 1 идеальное предложение overview', full: 5, light: 0, emergency: 0 }
+        ]
+      },
+      {
+        day: 14, date: 'Сб, 2 янв', phase: 'perform', title: 'Speaking mock + targeted retry',
+        focus: 'Полный прогон Speaking в естественном темпе',
+        output: 'Complete Speaking mock + 2 corrections applied',
+        note: 'Просите AI не подсказывать во время ответа — фидбек только в конце.',
+        tasks: [
+          { id: 'd14-wl', title: 'Writing Lab: домашка или правки ментора', full: 40, light: 20, emergency: 0, isWL: true },
+          { id: 'd14-warm', title: 'Warm-up: 5 вопросов Part 1 без передумывания', full: 15, light: 10, emergency: 10 },
+          { id: 'd14-mock', title: 'Full mock: Parts 1, 2 и 3 с AI / напарником', full: 15, light: 15, emergency: 15 },
+          { id: 'd14-fb', title: 'Feedback analysis: грамматика, размытость, повторы', full: 20, light: 15, emergency: 10 },
+          { id: 'd14-ret', title: 'Targeted retry: повторить самые слабые ответы', full: 20, light: 10, emergency: 10 },
+          { id: 'd14-voc', title: 'Vocabulary review: свои примеры из мока', full: 10, light: 5, emergency: 0 }
+        ]
+      },
+      {
+        day: 15, date: 'Вс, 3 янв', phase: 'perform', title: 'Reading + Listening mixed accuracy',
+        focus: 'Концентрация и точность на разных типах заданий',
+        output: 'Mixed practice results + top 3 remaining weaknesses',
+        note: 'Это день точности, а не гонки. Разбирайте логику выбора каждого ответа.',
+        tasks: [
+          { id: 'd15-wl', title: 'Writing Lab: урок или правка эссе по фидбеку', full: 40, light: 20, emergency: 0, isWL: true },
+          { id: 'd15-rd', title: 'Reading set: 1 текст или микс 12–15 вопросов', full: 20, light: 20, emergency: 20 },
+          { id: 'd15-ls', title: 'Listening set: 1 секция самого слабого типа', full: 20, light: 15, emergency: 15 },
+          { id: 'd15-rev', title: 'Combined review: точное доказательство или аудиоключ', full: 15, light: 10, emergency: 10 },
+          { id: 'd15-art', title: 'Article + speaking: 90 сек пересказ и мнение', full: 15, light: 5, emergency: 0 },
+          { id: 'd15-log', title: 'Daily log: обновить топ-3 слабости', full: 10, light: 5, emergency: 0 }
+        ]
+      },
+      {
+        day: 16, date: 'Пн, 4 янв', phase: 'perform', title: 'Full Writing simulation (60m)',
+        focus: 'Тайминг, Task Response и контроль грамматики в обеих частях',
+        output: 'Full Writing simulation + priority corrections',
+        note: 'Если в Writing Lab сегодня полный мок — используйте его вместо дубля.',
+        tasks: [
+          { id: 'd16-wl', title: 'Writing Lab: задание курса или правка прошлого эссе', full: 45, light: 20, emergency: 0, isWL: true },
+          { id: 'd16-sim', title: 'Writing simulation: Task 1 (20м) + Task 2 (40м)', full: 60, light: 40, emergency: 30 },
+          { id: 'd16-chk', title: 'Self-check: полнота Task 2 и главные тренды Task 1', full: 10, light: 10, emergency: 10 },
+          { id: 'd16-mb', title: 'Mistake Bank: 2 самые важные ошибки', full: 5, light: 5, emergency: 5 }
+        ]
+      },
+      {
+        day: 17, date: 'Вт, 5 янв', phase: 'taper', title: 'Final Listening & Reading check',
+        focus: 'Проверить стабильность без переутомления',
+        output: 'Final skill check + short list of priorities',
+        note: 'Берите свежие вопросы, не заучивайте старые ответы.',
+        tasks: [
+          { id: 'd17-wl', title: 'Writing Lab: основная работа и новый фидбек ментора', full: 40, light: 20, emergency: 0, isWL: true },
+          { id: 'd17-ls', title: 'Listening final check: 1 свежая секция по слабой теме', full: 25, light: 20, emergency: 20 },
+          { id: 'd17-rd', title: 'Reading final check: 1 свежий текст или сет', full: 25, light: 20, emergency: 15 },
+          { id: 'd17-rev', title: 'Error review: без начала новых длинных уроков', full: 15, light: 10, emergency: 10 },
+          { id: 'd17-sp', title: 'Speaking warm-up: 3 вопроса из разных тем', full: 10, light: 5, emergency: 0 },
+          { id: 'd17-log', title: 'Daily log: уровень уверенности и оставшиеся вопросы', full: 5, light: 0, emergency: 0 }
+        ]
+      },
+      {
+        day: 18, date: 'Ср, 6 янв', phase: 'taper', title: 'Final Writing & Speaking check',
+        focus: 'Применить фидбек и сравнить прогресс с Днями 3 и 4',
+        output: 'Final Task 2 + Speaking assessment + 2 priorities',
+        note: 'Сравнивайте с базовыми днями по тем же 4 критериям.',
+        tasks: [
+          { id: 'd18-wl', title: 'Writing Lab: финальный список правок ментора', full: 40, light: 20, emergency: 0, isWL: true },
+          { id: 'd18-w2', title: 'Writing assessment: Task 2 за 40 минут', full: 40, light: 30, emergency: 25 },
+          { id: 'd18-sp', title: 'Speaking mock: Parts 2 и 3 с AI', full: 25, light: 15, emergency: 10 },
+          { id: 'd18-fb', title: 'Feedback review: 1 приоритет Writing + 1 Speaking', full: 10, light: 10, emergency: 10 },
+          { id: 'd18-log', title: 'Daily log: что выросло со 3–4 дня', full: 5, light: 0, emergency: 0 }
+        ]
+      },
+      {
+        day: 19, date: 'Чт, 7 янв', phase: 'taper', title: 'Mistake Bank & confidence',
+        focus: 'Закрепить опыт и избежать старых ловушек',
+        output: 'Reviewed error list + exam logistics checked',
+        note: 'Не ищите новые стратегии в предпоследний день. Доверяйте отработанному.',
+        tasks: [
+          { id: 'd19-wl', title: 'Writing Lab: завершить срочное, без больших заданий', full: 35, light: 15, emergency: 0, isWL: true },
+          { id: 'd19-mb', title: 'Mistake Bank review: грамматика, Reading, дистракторы', full: 25, light: 20, emergency: 20 },
+          { id: 'd19-mix', title: 'Light practice: короткий микс L/R спокойно и точно', full: 20, light: 15, emergency: 15 },
+          { id: 'd19-sp', title: 'Speaking confidence: естественные развёрнутые ответы', full: 20, light: 15, emergency: 10 },
+          { id: 'd19-logi', title: 'Exam logistics: IDP бронь, адрес, паспорт, маршрут', full: 10, light: 10, emergency: 0 },
+          { id: 'd19-wind', title: 'Wind-down: подготовить вещи и закончить вовремя', full: 10, light: 0, emergency: 0 }
+        ]
+      },
+      {
+        day: 20, date: 'Пт, 8 янв', phase: 'taper', title: 'Rest, light revision & readiness',
+        focus: 'Прийти выспавшимся, собранным и спокойным',
+        output: 'Ready for exam day! Finish early and rest.',
+        note: 'Никаких полных мок-тестов сегодня. Приоритет — сон и официальные инструкции IDP.',
+        tasks: [
+          { id: 'd20-wl', title: 'Writing Lab notes: перечитать личный чек-лист (без эссе)', full: 20, light: 15, emergency: 15, isWL: true },
+          { id: 'd20-ls', title: 'Listening warm-up: короткое знакомое аудио', full: 15, light: 15, emergency: 15 },
+          { id: 'd20-sp', title: 'Speaking warm-up: 3 лёгких вопроса вслух', full: 15, light: 10, emergency: 10 },
+          { id: 'd20-voc', title: 'Vocabulary glance: только любимые фразы и правки', full: 15, light: 10, emergency: 5 },
+          { id: 'd20-prep', title: 'Exam prep: документы, маршрут, время, план сна', full: 15, light: 10, emergency: 0 },
+          { id: 'd20-rest', title: 'Rest: прогулка, нормальная еда, отдых', full: 40, light: 15, emergency: 0 }
+        ]
       }
-      container.innerHTML = filtered.map(item => `
-        <div class="card">
-          <div class="row-between">
-            <span class="badge">${item.section}</span>
-            <span class="badge ${item.fixed ? 'ok' : 'fix'}">${item.fixed ? 'Исправлено' : 'Нужно исправить'}</span>
-          </div>
-          ${item.photo ? `<img class="photo-preview" src="${item.photo}" alt="Ошибка" />` : ''}
-          ${item.note ? `<p style="margin:8px 0 0;">${escapeHtml(item.note)}</p>` : ''}
-          <div class="row" style="margin-top:10px;">
-            <button class="btn btn-soft" type="button" onclick="toggleErrorFixed(${item.id})">${item.fixed ? 'Вернуть в работу' : 'Отметить исправленным'}</button>
-            <button class="btn btn-danger" type="button" onclick="deleteError(${item.id})">Удалить</button>
-          </div>
-        </div>
-      `).join('');
-    }
+    ];
 
-    async function toggleErrorFixed(id) {
-      const items = await idbGetAll(STORE_ERRORS);
-      const item = items.find(x => x.id === id);
-      if (!item) return;
-      item.fixed = !item.fixed;
-      await idbPut(STORE_ERRORS, item);
-      renderErrors();
-    }
+    const AI_PROMPTS = [
+      {
+        id: 'speaking',
+        title: 'IELTS Speaking Examiner',
+        badge: 'Speaking',
+        color: 'bg-indigo-500/12 text-indigo-600 dark:bg-indigo-400/20 dark:text-indigo-300',
+        text: 'Act as a strict but supportive IELTS Speaking examiner. Ask me one question at a time and do not interrupt. Run Parts 1, 2 and 3. At the end, assess fluency and coherence, lexical resource, grammatical range and accuracy, and pronunciation. Give examples from my answers, identify my top 3 recurring issues, and suggest one focused exercise. Do not write memorised answers for me.'
+      },
+      {
+        id: 'writing',
+        title: 'Writing Feedback Partner',
+        badge: 'Writing',
+        color: 'bg-purple-500/12 text-purple-600 dark:bg-purple-400/20 dark:text-purple-300',
+        text: 'Review my IELTS Academic writing using the four public IELTS criteria: Task Achievement/Task Response, Coherence and Cohesion, Lexical Resource, and Grammatical Range and Accuracy. Identify evidence from my essay for each point. Give an approximate level only with clear uncertainty. Prioritise the 3 changes that would improve the essay most. Do not replace my essay with a completely different one.'
+      },
+      {
+        id: 'mistake',
+        title: 'Mistake Analyst',
+        badge: 'Analysis',
+        color: 'bg-amber-500/12 text-amber-700 dark:bg-amber-400/20 dark:text-amber-300',
+        text: 'Help me analyse this IELTS mistake. Ask what I thought the answer was and why. Then explain the exact clue, paraphrase or reasoning I missed. Classify the error (vocabulary, locating information, inference, distractor, grammar, spelling, timing or attention) and give me one short follow-up exercise.'
+      },
+      {
+        id: 'article',
+        title: 'Article Discussion Partner',
+        badge: 'Reading / Speaking',
+        color: 'bg-emerald-500/12 text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-300',
+        text: 'Give me a short, accessible non-fiction article or a link-free reading passage on a fresh IELTS-relevant topic. After I read it, ask 5 comprehension and discussion questions one at a time. Correct unclear wording and help me summarise the main argument in my own words.'
+      }
+    ];
 
-    async function deleteError(id) {
-      await idbDelete(STORE_ERRORS, id);
-      renderErrors();
-    }
+    const EXAM_REMINDERS = [
+      { id: 'rem-idp', text: 'Подтвердить бронь и формат теста в официальном письме IDP' },
+      { id: 'rem-venue', text: 'Проверить точный адрес центра (Фергана / по подтверждению) и маршрут' },
+      { id: 'rem-id', text: 'Подготовить документ (паспорт / ID), указанный при регистрации' },
+      { id: 'rem-time', text: 'Проверить время прибытия и заложить запас на дорогу' },
+      { id: 'rem-rest', text: 'День 20 (8 янв): без мок-тестов, только лёгкий просмотр и сон' }
+    ];
 
-    async function previewProgressPhoto(input) {
-      if (!input.files || !input.files[0]) return;
-      currentProgressPhoto = await compressImage(input.files[0]);
-      const img = document.getElementById('pPhotoPreview');
-      img.src = currentProgressPhoto;
-      img.classList.remove('hidden');
-    }
+    /*************************************************************
+     * STATE MANAGEMENT (with localStorage persistence)
+     *************************************************************/
+    const STORAGE_KEY = 'ielts_20day_ios_state_v1';
 
-    async function saveProgressEntry() {
-      const topic = document.getElementById('pTopic').value.trim();
-      const type = document.getElementById('pType').value;
-      const status = document.getElementById('pStatus').value;
-      const text = document.getElementById('pText').value.trim();
-      if (!topic && !text && !currentProgressPhoto) return;
-
-      if (editingProgressId !== null) {
-        const all = await idbGetAll(STORE_PROGRESS);
-        const existing = all.find(x => x.id === editingProgressId);
-        if (existing) {
-          await idbPut(STORE_PROGRESS, {
-            ...existing,
-            topic: topic || existing.topic,
-            type,
-            status,
-            text,
-            photo: currentProgressPhoto || existing.photo
-          });
+    const DEFAULT_STATE = {
+      activeTab: 'today',
+      selectedDay: 1,
+      timeMode: 'full',
+      phaseFilter: 'all',
+      writingFilter: 'Task 2',
+      mistakeFilter: 'All',
+      darkMode: window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches,
+      checkedTasks: {},
+      checkedReminders: {},
+      writingLogs: [
+        {
+          id: 'wl-sample-1',
+          taskType: 'Task 2',
+          topic: 'Technology in Education — Body Paragraph 1',
+          original: 'Technology is very good for students because they can find many information easily on the internet and study faster at home.',
+          mentorComment: 'Слишком общо («very good», «many information» — неисчисляемое). Добавь конкретный механизм и пример.',
+          revised: 'Digital platforms enhance academic efficiency by providing instant access to peer-reviewed resources, enabling students to deepen their understanding outside the classroom.',
+          errorTag: 'Task Response & Uncountable nouns',
+          date: '20 дек 2026'
         }
+      ],
+      mistakes: [
+        {
+          id: 'm-sample-1',
+          date: 'Test 1 / Sec 2',
+          skill: 'Listening',
+          task: 'Map Labelling — Q17',
+          myError: 'Выбрал B (Cafe) вместо C (Library)',
+          why: 'distractor',
+          nextAction: 'Слушать до конца: спикер сначала упомянул Cafe, затем поправил «actually, just past the bridge».'
+        },
+        {
+          id: 'm-sample-2',
+          date: 'Practice 1',
+          skill: 'Reading',
+          task: 'True / False / Not Given — Q8',
+          myError: 'Отметил TRUE вместо NOT GIVEN',
+          why: 'logic',
+          nextAction: 'Додумывал по здравому смыслу; в тексте не было сравнения по скорости обучения.'
+        }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(DEFAULT_STATE), ...parsed };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage save error:', e);
+      }
+    }
+
+    /*************************************************************
+     * TIMER STATE (Exam Timer in AI Коуч tab)
+     *************************************************************/
+    let timer = {
+      totalSeconds: 120,
+      remainingSeconds: 120,
+      label: 'Speaking Part 2 Talk (2 мин)',
+      running: false,
+      intervalId: null
+    };
+
+    function formatTimer(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function setTimerPreset(seconds, label) {
+      stopTimer();
+      timer.totalSeconds = seconds;
+      timer.remainingSeconds = seconds;
+      timer.label = label;
+      render();
+    }
+
+    function toggleTimer() {
+      if (timer.running) {
+        stopTimer();
       } else {
-        await idbAdd(STORE_PROGRESS, {
-          topic: topic || `${type} запись`,
-          type,
-          status,
-          text,
-          photo: currentProgressPhoto,
-          createdAt: Date.now()
-        });
+        if (timer.remainingSeconds <= 0) timer.remainingSeconds = timer.totalSeconds;
+        timer.running = true;
+        timer.intervalId = setInterval(() => {
+          timer.remainingSeconds = Math.max(0, timer.remainingSeconds - 1);
+          updateTimerDOM();
+          if (timer.remainingSeconds === 0) {
+            stopTimer();
+            showToast('⏰ Время вышло!');
+            render();
+          }
+        }, 1000);
       }
-      resetProgressForm();
-      renderProgress();
+      render();
     }
 
-    async function editProgressEntry(id) {
-      const all = await idbGetAll(STORE_PROGRESS);
-      const item = all.find(x => x.id === id);
-      if (!item) return;
-      editingProgressId = item.id;
-      document.getElementById('pTopic').value = item.topic || '';
-      document.getElementById('pType').value = item.type || 'Test';
-      document.getElementById('pStatus').value = item.status || 'done';
-      document.getElementById('pText').value = item.text || '';
-      currentProgressPhoto = item.photo || '';
-      const img = document.getElementById('pPhotoPreview');
-      if (currentProgressPhoto) { img.src = currentProgressPhoto; img.classList.remove('hidden'); }
-      else img.classList.add('hidden');
-      document.getElementById('pCancelEdit').classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function resetProgressForm() {
-      editingProgressId = null;
-      currentProgressPhoto = '';
-      document.getElementById('pTopic').value = '';
-      document.getElementById('pText').value = '';
-      document.getElementById('pPhotoInput').value = '';
-      document.getElementById('pPhotoPreview').classList.add('hidden');
-      document.getElementById('pCancelEdit').classList.add('hidden');
-    }
-
-    function setProgressFilter(filter, el) {
-      progressFilter = filter;
-      document.querySelectorAll('#progressFilters .chip').forEach(c => c.classList.remove('active'));
-      el.classList.add('active');
-      renderProgress();
-    }
-
-    async function renderProgress() {
-      const items = await idbGetAll(STORE_PROGRESS);
-      const now = Date.now();
-      const dayStart = new Date(); dayStart.setHours(0,0,0,0);
-      const todayCount = items.filter(i => i.createdAt >= dayStart.getTime()).length;
-      const weekCount = items.filter(i => now - i.createdAt <= 7 * 86400000).length;
-      const fixCount = items.filter(i => i.status === 'fix').length;
-      document.getElementById('statToday').textContent = todayCount;
-      document.getElementById('statWeek').textContent = weekCount;
-      document.getElementById('statFix').textContent = fixCount;
-
-      let filtered = items;
-      if (progressFilter === 'today') filtered = items.filter(i => i.createdAt >= dayStart.getTime());
-      if (progressFilter === 'week') filtered = items.filter(i => now - i.createdAt <= 7 * 86400000);
-      if (progressFilter === 'fix') filtered = items.filter(i => i.status === 'fix');
-
-      const container = document.getElementById('progressList');
-      if (!filtered.length) {
-        container.innerHTML = `<div class="card"><p class="muted">Записей пока нет. Добавьте тест, домашку или фото выше.</p></div>`;
-        return;
+    function stopTimer() {
+      timer.running = false;
+      if (timer.intervalId) {
+        clearInterval(timer.intervalId);
+        timer.intervalId = null;
       }
-      container.innerHTML = filtered.map(item => `
-        <div class="card">
-          <div class="row-between">
-            <strong>${escapeHtml(item.topic)}</strong>
-            <span class="badge ${item.status === 'fix' ? 'fix' : 'ok'}">${item.status === 'fix' ? 'Нужно исправить' : 'Выполнено'}</span>
+    }
+
+    function resetTimer() {
+      stopTimer();
+      timer.remainingSeconds = timer.totalSeconds;
+      render();
+    }
+
+    function updateTimerDOM() {
+      const display = document.getElementById('timerDisplay');
+      const bar = document.getElementById('timerProgressBar');
+      if (display) display.textContent = formatTimer(timer.remainingSeconds);
+      if (bar) {
+        const pct = timer.totalSeconds > 0 ? (timer.remainingSeconds / timer.totalSeconds) * 100 : 0;
+        bar.style.width = `${pct}%`;
+      }
+    }
+
+    /*************************************************************
+     * HELPERS
+     *************************************************************/
+    function applyTheme() {
+      if (state.darkMode) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2000);
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Промпт скопирован!');
+      } catch (e) {
+        showToast('Не удалось скопировать');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function getDaysUntilExam() {
+      const exam = new Date('2027-01-09T09:00:00+05:00');
+      const now = new Date();
+      const diff = Math.ceil((exam - now) / (1000 * 60 * 60 * 24));
+      return diff > 0 ? diff : 0;
+    }
+
+    function getTaskDuration(task) {
+      if (state.timeMode === 'light') return task.light;
+      if (state.timeMode === 'emergency') return task.emergency;
+      return task.full;
+    }
+
+    function getDayProgress(dayObj) {
+      const visible = dayObj.tasks.filter(t => getTaskDuration(t) > 0);
+      if (visible.length === 0) return { done: 0, total: 0, pct: 0 };
+      const done = visible.filter(t => !!state.checkedTasks[t.id]).length;
+      return { done, total: visible.length, pct: Math.round((done / visible.length) * 100) };
+    }
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    /*************************************************************
+     * RENDERERS
+     *************************************************************/
+    function updateHeaderAndNav() {
+      const titles = {
+        today: 'Сегодня',
+        plan: 'План · 20 дней',
+        writing: 'Writing Lab',
+        mistakes: 'Ошибки',
+        coach: 'AI Коуч'
+      };
+      document.getElementById('headerTitle').textContent = titles[state.activeTab] || 'IELTS Challenge';
+      const dLeft = getDaysUntilExam();
+      document.getElementById('countdownBadge').textContent = dLeft > 0 ? `${dLeft} дн. до 9 янв` : 'День экзамена!';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = `nav-btn tap-scale flex flex-col items-center justify-center py-1 rounded-2xl ${
+          active ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400'
+        }`;
+      });
+    }
+
+    function render() {
+      updateHeaderAndNav();
+      const main = document.getElementById('mainContent');
+      if (state.activeTab === 'today') main.innerHTML = renderToday();
+      else if (state.activeTab === 'plan') main.innerHTML = renderPlan();
+      else if (state.activeTab === 'writing') main.innerHTML = renderWriting();
+      else if (state.activeTab === 'mistakes') main.innerHTML = renderMistakes();
+      else if (state.activeTab === 'coach') main.innerHTML = renderCoach();
+    }
+
+    /* -------- TAB 1: СЕГОДНЯ -------- */
+    function renderToday() {
+      const dayObj = DAYS[state.selectedDay - 1] || DAYS[0];
+      const pMeta = PHASE_META[dayObj.phase];
+      const prog = getDayProgress(dayObj);
+      const radius = 26;
+      const circ = 2 * Math.PI * radius;
+      const offset = circ - (prog.pct / 100) * circ;
+      const visibleTasks = dayObj.tasks.filter(t => getTaskDuration(t) > 0);
+      const totalMins = visibleTasks.reduce((s, t) => s + getTaskDuration(t), 0);
+
+      return `
+        <div class="view-enter space-y-4">
+          <!-- Day Selector Pill -->
+          <div class="flex items-center justify-between bg-white dark:bg-zinc-900 rounded-full p-1.5 shadow-ios dark:shadow-ios-dark border border-black/5 dark:border-white/10">
+            <button onclick="changeDay(-1)" ${state.selectedDay <= 1 ? 'disabled' : ''} class="tap-scale w-9 h-9 rounded-full flex items-center justify-center bg-slate-100 dark:bg-zinc-800 disabled:opacity-30">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div class="text-center px-2">
+              <div class="text-[14px] font-bold tracking-tight">День ${dayObj.day} <span class="text-slate-400 font-medium">· ${dayObj.date}</span></div>
+              <span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full mt-0.5 ${pMeta.badge}">${pMeta.label}</span>
+            </div>
+            <button onclick="changeDay(1)" ${state.selectedDay >= 20 ? 'disabled' : ''} class="tap-scale w-9 h-9 rounded-full flex items-center justify-center bg-slate-100 dark:bg-zinc-800 disabled:opacity-30">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
           </div>
-          <div class="muted" style="margin-top:4px;">${escapeHtml(item.type)} · ${new Date(item.createdAt).toLocaleString('ru-RU', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</div>
-          ${item.photo ? `<img class="photo-preview" src="${item.photo}" alt="Прогресс" />` : ''}
-          ${item.text ? `<p style="margin:8px 0 0;">${escapeHtml(item.text)}</p>` : ''}
-          <div class="row" style="margin-top:10px;">
-            <button class="btn btn-soft" type="button" onclick="editProgressEntry(${item.id})">Исправить</button>
-            <button class="btn btn-danger" type="button" onclick="deleteProgressEntry(${item.id})">Удалить</button>
+
+          <!-- Progress & Focus Hero Card -->
+          <div class="bg-white dark:bg-zinc-900 rounded-[24px] p-4 shadow-ios dark:shadow-ios-dark border border-black/5 dark:border-white/10 flex items-center gap-4">
+            <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+              <svg class="w-16 h-16" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="${radius}" fill="none" stroke="currentColor" stroke-width="6" class="text-slate-100 dark:text-zinc-800"/>
+                <circle cx="32" cy="32" r="${radius}" fill="none" stroke="url(#gradProg)" stroke-width="6" stroke-linecap="round"
+                  stroke-dasharray="${circ}" stroke-dashoffset="${offset}" class="progress-ring-circle"/>
+                <defs>
+                  <linearGradient id="gradProg" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#6366f1"/>
+                    <stop offset="100%" stop-color="#a855f7"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <span class="absolute text-[13px] font-bold">${prog.pct}%</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <h2 class="text-[16px] font-bold leading-snug">${escapeHTML(dayObj.title)}</h2>
+              <p class="text-[12px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">${escapeHTML(dayObj.focus)}</p>
+              <div class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mt-1.5">${prog.done}/${prog.total} задач · ~${totalMins} мин</div>
+            </div>
+          </div>
+
+          <!-- Target Overview Mini Strip -->
+          <div class="bg-white dark:bg-zinc-900 rounded-[22px] p-3.5 shadow-ios dark:shadow-ios-dark border border-black/5 dark:border-white/10">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ориентиры к 9 января</span>
+              <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">Overall 7.5–8.0</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div class="bg-slate-50 dark:bg-zinc-800/70 rounded-xl px-2.5 py-1.5 flex justify-between"><span class="text-slate-500 dark:text-slate-400">Listening</span><span class="font-semibold">34 → 37–38</span></div>
+              <div class="bg-slate-50 dark:bg-zinc-800/70 rounded-xl px-2.5 py-1.5 flex justify-between"><span class="text-slate-500 dark:text-slate-400">Reading</span><span class="font-semibold">→ 35+</span></div>
+              <div class="bg-indigo-50/70 dark:bg-indigo-950/40 rounded-xl px-2.5 py-1.5 flex justify-between"><span class="text-indigo-600 dark:text-indigo-300">Writing</span><span class="font-semibold text-indigo-700 dark:text-indigo-200">5.5 (Lab)</span></div>
+              <div class="bg-slate-50 dark:bg-zinc-800/70 rounded-xl px-2.5 py-1.5 flex justify-between"><span class="text-slate-500 dark:text-slate-400">Speaking</span><span class="font-semibold">6.0–6.5</span></div>
+            </div>
+          </div>
+
+          <!-- iOS Segmented Control: Time Mode -->
+          <div>
+            <div class="bg-slate-200/80 dark:bg-zinc-800/90 p-1 rounded-[16px] grid grid-cols-3 gap-1">
+              ${Object.entries(TIME_MODES).map(([key, m]) => `
+                <button onclick="setTimeMode('${key}')" class="tap-scale py-1.5 px-1 rounded-[12px] text-[11px] font-semibold transition-all ${
+                  state.timeMode === key
+                    ? 'bg-white dark:bg-zinc-700 text-slate-900 dark:text-white shadow-sm'
+                    : 'text-slate-500 dark:text-slate-400'
+                }">${m.label}</button>
+              `).join('')}
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 px-2 mt-1.5">${TIME_MODES[state.timeMode].rule}</p>
+          </div>
+
+          <!-- Interactive Checklist -->
+          <div class="bg-white dark:bg-zinc-900 rounded-[24px] overflow-hidden shadow-ios dark:shadow-ios-dark border border-black/5 dark:border-white/10">
+            <div class="px-4 py-3 border-b border-black/5 dark:border-white/10 flex items-center justify-between">
+              <h3 class="text-[14px] font-bold">Задачи на сегодня</h3>
+              <span class="text-[11px] font-semibold text-slate-400">${totalMins} мин</span>
+            </div>
+            <div class="divide-y divide-black/5 dark:divide-white/5">
+              ${visibleTasks.map(task => {
+                const checked = !!state.checkedTasks[task.id];
+                const dur = getTaskDuration(task);
+                return `
+                  <label class="flex items-start gap-3 px-4 py-3.5 cursor-pointer hover:bg-slate-50/70 dark:hover:bg-zinc-800/40 transition-colors">
+                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTask('${task.id}')" class="sr-only peer" />
+                    <span class="mt-0.5 w-5.5 h-5.5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
+                      checked
+                        ? 'bg-indigo-600 border-indigo-600 text-white'
+                        : 'border-slate-300 dark:border-zinc-600'
+                    }">
+                      ${checked ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg>' : ''}
+                    </span>
+                    <div class="flex-1 min-w-0">
+                      <div class="text-[13.5px] leading-snug font-medium ${checked ? 'line-through text-slate-400 dark:text-zinc-500' : ''}">${escapeHTML(task.title)}</div>
+                      <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                        <span class="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-300">${dur} мин</span>
+                        ${task.isWL ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-500/12 text-purple-700 dark:bg-purple-400/20 dark:text-purple-300">Курс Writing Lab — заменяет самостоятельное письмо</span>` : ''}
+                      </div>
+                    </div>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Daily Output & Coach Note -->
+          <div class="bg-gradient-to-br from-indigo-500/10 to-purple-500/10 dark:from-indigo-500/15 dark:to-purple-500/15 rounded-[22px] p-4 border border-indigo-500/15 space-y-2">
+            <div>
+              <div class="text-[10.5px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Результат дня (Output)</div>
+              <p class="text-[13px] font-semibold mt-0.5">${escapeHTML(dayObj.output)}</p>
+            </div>
+            <div class="pt-2 border-t border-indigo-500/10">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Заметка коуча</div>
+              <p class="text-[12.5px] text-slate-700 dark:text-slate-300 mt-0.5 leading-relaxed">${escapeHTML(dayObj.note)}</p>
+            </div>
           </div>
         </div>
-      `).join('');
+      `;
     }
 
-    async function deleteProgressEntry(id) {
-      await idbDelete(STORE_PROGRESS, id);
-      renderProgress();
-    }
-
-    async function saveWritingLog() {
-      const topic = document.getElementById('wTopic').value.trim();
-      const note = document.getElementById('wNote').value.trim();
-      if (!topic && !note) return;
-      await idbAdd(STORE_WRITING, { topic: topic || 'Writing Lab', note, createdAt: Date.now() });
-      document.getElementById('wTopic').value = '';
-      document.getElementById('wNote').value = '';
-      renderWriting();
-    }
-
-    async function renderWriting() {
-      const items = await idbGetAll(STORE_WRITING);
-      const el = document.getElementById('writingList');
-      if (!items.length) { el.innerHTML = `<div class="card"><p class="muted">Заметок Writing Lab пока нет.</p></div>`; return; }
-      el.innerHTML = items.map(i => `
-        <div class="card">
-          <strong>${escapeHtml(i.topic)}</strong>
-          <p style="margin:6px 0 0;">${escapeHtml(i.note)}</p>
-        </div>
-      `).join('');
-    }
-
+    /* -------- TAB 2: ПЛАН (20 ДНЕЙ) -------- */
     function renderPlan() {
-      const days = [
-        'День 1–4 (20–23 дек): Baseline — Reading, Listening, Task 2, Speaking',
-        'День 5–10 (24–29 дек): Build — T/F/NG, карты, Task 1 (ранний вход), Writing Lab',
-        'День 11–16 (30 дек – 4 янв): Perform — полные моки, Task 1, разбор дистракторов',
-        'День 17–20 (5–8 янв): Taper — Mistake Bank, логистика IDP, отдых 8 января'
-      ];
-      document.getElementById('planList').innerHTML = days.map(d => `<div class="card">${d}</div>`).join('');
+      const filtered = state.phaseFilter === 'all' ? DAYS : DAYS.filter(d => d.phase === state.phaseFilter);
+      return `
+        <div class="view-enter space-y-3">
+          <!-- Phase Filter Pills -->
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            ${PHASES.map(p => `
+              <button onclick="setPhaseFilter('${p.id}')" class="tap-scale px-3.5 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap transition-all ${
+                state.phaseFilter === p.id
+                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm'
+                  : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-slate-300 border border-black/5 dark:border-white/10'
+              }">${p.label}</button>
+            `).join('')}
+          </div>
+
+          <div class="space-y-2.5">
+            ${filtered.map(d => {
+              const meta = PHASE_META[d.phase];
+              const prog = getDayProgress(d);
+              const isSelected = d.day === state.selectedDay;
+              return `
+                <button onclick="jumpToDay(${d.day})" class="tap-scale w-full text-left bg-white dark:bg-zinc-900 rounded-[20px] p-3.5 shadow-ios dark:shadow-ios-dark border ${
+                  isSelected ? 'border-indigo-500 ring-1 ring-indigo-500/30' : 'border-black/5 dark:border-white/10'
+                } flex items-center justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 mb-1">
+                      <span class="w-2 h-2 rounded-full ${meta.dot} shrink-0"></span>
+                      <span class="text-[11px] font-bold text-slate-400">День ${d.day} · ${d.date}</span>
+                      ${d.day === 8 || d.day === 12 ? '<span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">+ Task 1</span>' : ''}
+                    </div>
+                    <div class="text-[14px] font-bold truncate">${escapeHTML(d.title)}</div>
+                    <div class="text-[12px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHTML(d.focus)}</div>
+                  </div>
+                  <div class="flex flex-col items-end shrink-0 gap-1">
+                    <span class="text-[12px] font-bold ${prog.pct === 100 ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400'}">${prog.pct}%</span>
+                    <div class="w-12 h-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
+                      <div class="h-full rounded-full ${prog.pct === 100 ? 'bg-emerald-500' : 'bg-indigo-500'}" style="width:${prog.pct}%"></div>
+                    </div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    /* -------- TAB 3: WRITING LAB HUB -------- */
+    function renderWriting() {
+      const logs = state.writingLogs.filter(l => l.taskType === state.writingFilter);
+      return `
+        <div class="view-enter space-y-4">
+          <!-- Segmented Task 1 / Task 2 + Add Button -->
+          <div class="flex items-center gap-2">
+            <div class="flex-1 bg-slate-200/80 dark:bg-zinc-800/90 p-1 rounded-[16px] grid grid-cols-2 gap-1">
+              ${['Task 1', 'Task 2'].map(t => `
+                <button onclick="setWritingFilter('${t}')" class="tap-scale py-1.5 rounded-[12px] text-[12px] font-semibold ${
+                  state.writingFilter === t ? 'bg-white dark:bg-zinc-700 shadow-sm' : 'text-slate-500 dark:text-slate-400'
+                }">${t}</button>
+              `).join('')}
+            </div>
+            <button onclick="openWritingModal()" class="tap-scale px-3.5 py-2.5 rounded-[16px] bg-indigo-600 text-white text-[12px] font-semibold shadow-sm whitespace-nowrap">
+              + Запись
+            </button>
+          </div>
+
+          <!-- Quick Writing Checklist -->
+          <div class="bg-white dark:bg-zinc-900 rounded-[20px] p-3.5 shadow-ios dark:shadow-ios-dark border border-black/5 dark:border-white/10">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 mb-2">Быстрый чек-лист (${state.writingFilter})</div>
+            <div class="grid grid-cols-2 gap-1.5 text-[12px] text-slate-600 dark:text-slate-300">
+              <div class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>Task Response</div>
+              <div class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>${state.writingFilter === 'Task 1' ? 'Clear Overview' : 'Clear Position'}</div>
+              <div class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>Logical Paragraphs</div>
+              <div class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>Grammar Accuracy</div>
+            </div>
+          </div>
+
+          <!-- Saved Logs -->
+          ${logs.length === 0 ? `
+            <div class="text-center py-10 text-slate-400 text-[13px] bg-white/60 dark:bg-zinc-900/60 rounded-[22px] border border-dashed border-slate-300 dark:border-zinc-700">
+              Пока нет записей для ${state.writingFilter}.<br/>Нажмите «+ Запись», чтобы добавить абзац из курса.
+            </div>
+          ` : logs.map(item => `
+            <div class="bg-white dark:bg-zinc-900 rounded-[22px] p-4 shadow-ios dark:shadow-ios-dark border border-black/5 dark:border-white/10 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/12 text-purple-700 dark:bg-purple-400/20 dark:text-purple-300">${escapeHTML(item.errorTag || 'Writing Lab')}</span>
+                  <h4 class="text-[14px] font-bold mt-1.5">${escapeHTML(item.topic)}</h4>
+                  <div class="text-[11px] text-slate-400">${escapeHTML(item.date || '')}</div>
+                </div>
+                <button onclick="deleteWritingLog('${item.id}')" class="tap-scale p-1.5 rounded-full text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </div>
+              <div class="space-y-2 text-[12.5px]">
+                <div class="p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/25 border border-rose-200/50 dark:border-rose-900/40">
+                  <div class="text-[10px] font-bold uppercase text-rose-600 dark:text-rose-400 mb-0.5">Original</div>
+                  <p class="leading-relaxed">${escapeHTML(item.original)}</p>
+                </div>
+                ${item.mentorComment ? `
+                  <div class="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/50 dark:border-amber-900/40">
+                    <div class="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400 mb-0.5">Комментарий ментора</div>
+                    <p class="leading-relaxed">${escapeHTML(item.mentorComment)}</p>
+                  </div>
+                ` : ''}
+                <div class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/50 dark:border-emerald-900/40">
+                  <div class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400 mb-0.5">Revised</div>
+                  <p class="leading-relaxed">${escapeHTML(item.revised)}</p>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
     }
 
-    document.getElementById('themeBtn').addEventListener('click', () => {
-      document.body.classList.toggle('light');
-      localStorage.setItem('ielts_theme', document.body.classList.contains('light') ? 'light' : 'dark');
+    /* -------- TAB 4: ОШИБКИ (MISTAKE BANK) -------- */
+    function renderMistakes() {
+      const skills = ['All', 'Listening', 'Reading', 'Writing', 'Speaking'];
+      const filtered = state.mistakeFilter === 'All'
+        ? state.mistakes
+        : state.mistakes.filter(m => m.skill === state.mistakeFilter);
+
+      const skillColor = {
+        Listening: 'bg-blue-500/12 text-blue-700 dark:text-blue-300',
+        Reading: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+        Writing: 'bg-purple-500/12 text-purple-700 dark:text-purple-300',
+        Speaking: 'bg-amber-500/12 text-amber-700 dark:text-amber-300'
+      };
+
+      return `
+        <div class="view-enter space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              ${skills.map(s => `
+                <button onclick="setMistakeFilter('${s}')" class="tap-scale px-3 py-1.5 rounded-full text-[11.5px] font-semibold whitespace-nowrap ${
+                  state.mistakeFilter === s
+                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
+                    : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-slate-300 border border-black/5 dark:border-white/10'
+                }">${s}</button>
+              `).join('')}
+            </div>
+            <button onclick="openMistakeModal()" class="tap-scale px-3 py-1.5 rounded-full bg-indigo-600 text-white text-[12px] font-semibold shrink-0">
+              + Ошибка
+            </button>
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="text-center py-10 text-slate-400 text-[13px] bg-white/60 dark:bg-zinc-900/60 rounded-[22px] border border-dashed border-slate-300 dark:border-zinc-700">
+              Ошибок по фильтру «${state.mistakeFilter}» пока нет.
+            </div>
+          ` : filtered.map(m => `
+            <div class="bg-white dark:bg-zinc-900 rounded-[22px] p-4 shadow-ios dark:shadow-ios-dark border border-black/5 dark:border-white/10 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${skillColor[m.skill] || 'bg-slate-100 text-slate-600'}">${escapeHTML(m.skill)}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-300">${escapeHTML(m.why)}</span>
+                  <span class="text-[11px] text-slate-400">${escapeHTML(m.date)}</span>
+                </div>
+                <button onclick="deleteMistake('${m.id}')" class="tap-scale p-1 rounded-full text-slate-400 hover:text-rose-500">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6l12 12"/></svg>
+                </button>
+              </div>
+              <div class="text-[13.5px] font-bold">${escapeHTML(m.task)}</div>
+              <div class="text-[12.5px] text-rose-600 dark:text-rose-400 font-medium">${escapeHTML(m.myError)}</div>
+              <div class="text-[12.5px] text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-zinc-800/70 rounded-xl p-2.5 leading-snug">
+                <span class="font-semibold text-indigo-600 dark:text-indigo-400">Next action: </span>${escapeHTML(m.nextAction)}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /* -------- TAB 5: AI КОУЧ & ТАЙМЕР -------- */
+    function renderCoach() {
+      const pct = timer.totalSeconds > 0 ? (timer.remainingSeconds / timer.totalSeconds) * 100 : 0;
+      return `
+        <div class="view-enter space-y-4">
+          <!-- Exam Timer Card -->
+          <div class="bg-white dark:bg-zinc-900 rounded-[24px] p-4 shadow-ios dark:shadow-ios-dark border border-black/5 dark:border-white/10 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[12px] font-bold uppercase tracking-wider text-slate-400">Таймер экзамена</span>
+              <span class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 truncate max-w-[180px]">${escapeHTML(timer.label)}</span>
+            </div>
+            <div class="text-center py-1">
+              <div id="timerDisplay" class="text-[46px] font-extrabold tracking-tight tabular-nums leading-none">${formatTimer(timer.remainingSeconds)}</div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
+              <div id="timerProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+              <button onclick="setTimerPreset(60, 'Speaking Part 2 Prep')" class="tap-scale py-1.5 px-2 rounded-xl bg-slate-100 dark:bg-zinc-800 font-semibold">SP2 Prep · 1м</button>
+              <button onclick="setTimerPreset(120, 'Speaking Part 2 Talk')" class="tap-scale py-1.5 px-2 rounded-xl bg-slate-100 dark:bg-zinc-800 font-semibold">SP2 Talk · 2м</button>
+              <button onclick="setTimerPreset(1200, 'Writing Task 1')" class="tap-scale py-1.5 px-2 rounded-xl bg-slate-100 dark:bg-zinc-800 font-semibold">Task 1 · 20м</button>
+              <button onclick="setTimerPreset(2400, 'Writing Task 2')" class="tap-scale py-1.5 px-2 rounded-xl bg-slate-100 dark:bg-zinc-800 font-semibold">Task 2 · 40м</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="toggleTimer()" class="tap-scale py-2.5 rounded-2xl bg-indigo-600 text-white text-[13px] font-bold shadow-sm">
+                ${timer.running ? 'Пауза' : 'Старт'}
+              </button>
+              <button onclick="resetTimer()" class="tap-scale py-2.5 rounded-2xl bg-slate-200 dark:bg-zinc-800 text-[13px] font-bold">
+                Сброс
+              </button>
+            </div>
+          </div>
+
+          <!-- Ready-to-copy AI Prompts -->
+          <div class="space-y-2.5">
+            <div class="text-[12px] font-bold uppercase tracking-wider text-slate-400 px-1">Промпты AI-коуча</div>
+            ${AI_PROMPTS.map(p => `
+              <div class="bg-white dark:bg-zinc-900 rounded-[22px] p-4 shadow-ios dark:shadow-ios-dark border border-black/5 dark:border-white/10 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${p.color}">${p.badge}</span>
+                    <h4 class="text-[14px] font-bold mt-1">${p.title}</h4>
+                  </div>
+                  <button onclick='copyText(${JSON.stringify(p.text)})' class="tap-scale px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 text-[11.5px] font-bold shrink-0">
+                    Копировать
+                  </button>
+                </div>
+                <p class="text-[11.5px] text-slate-500 dark:text-slate-400 leading-relaxed">${escapeHTML(p.text)}</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Exam Week Reminders -->
+          <div class="bg-white dark:bg-zinc-900 rounded-[24px] overflow-hidden shadow-ios dark:shadow-ios-dark border border-black/5 dark:border-white/10">
+            <div class="px-4 py-3 border-b border-black/5 dark:border-white/10">
+              <h3 class="text-[13.5px] font-bold">Чек-лист недели экзамена</h3>
+            </div>
+            <div class="divide-y divide-black/5 dark:divide-white/5">
+              ${EXAM_REMINDERS.map(r => {
+                const checked = !!state.checkedReminders[r.id];
+                return `
+                  <label class="flex items-center gap-3 px-4 py-3 cursor-pointer">
+                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleReminder('${r.id}')" class="sr-only" />
+                    <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${checked ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-zinc-600'}">
+                      ${checked ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg>' : ''}
+                    </span>
+                    <span class="text-[12.5px] leading-snug ${checked ? 'line-through text-slate-400' : ''}">${escapeHTML(r.text)}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /*************************************************************
+     * MODALS
+     *************************************************************/
+    function openModal(html) {
+      document.getElementById('modalSheet').innerHTML = html;
+      document.getElementById('modalOverlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.add('hidden');
+    }
+
+    function openWritingModal() {
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[17px] font-bold">Новая запись Writing Lab</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-800 flex items-center justify-center">✕</button>
+          </div>
+          <form onsubmit="submitWritingLog(event)" class="space-y-2.5 text-[13px]">
+            <select name="taskType" class="w-full rounded-xl bg-slate-100 dark:bg-zinc-800 px-3 py-2.5 outline-none">
+              <option value="Task 2" ${state.writingFilter==='Task 2'?'selected':''}>Task 2</option>
+              <option value="Task 1" ${state.writingFilter==='Task 1'?'selected':''}>Task 1</option>
+            </select>
+            <input name="topic" required placeholder="Тема / тип задания" class="w-full rounded-xl bg-slate-100 dark:bg-zinc-800 px-3 py-2.5 outline-none" />
+            <textarea name="original" required rows="2" placeholder="Исходный абзац (Original)" class="w-full rounded-xl bg-slate-100 dark:bg-zinc-800 px-3 py-2 outline-none"></textarea>
+            <textarea name="mentorComment" rows="2" placeholder="Комментарий ментора Writing Lab" class="w-full rounded-xl bg-slate-100 dark:bg-zinc-800 px-3 py-2 outline-none"></textarea>
+            <textarea name="revised" required rows="2" placeholder="Исправленный абзац (Revised)" class="w-full rounded-xl bg-slate-100 dark:bg-zinc-800 px-3 py-2 outline-none"></textarea>
+            <input name="errorTag" placeholder="Тег ошибки (напр. Task Response, articles)" class="w-full rounded-xl bg-slate-100 dark:bg-zinc-800 px-3 py-2.5 outline-none" />
+            <button type="submit" class="tap-scale w-full py-3 rounded-2xl bg-indigo-600 text-white font-bold text-[14px]">Сохранить в лог</button>
+          </form>
+        </div>
+      `);
+    }
+
+    function openMistakeModal() {
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[17px] font-bold">Добавить ошибку</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-800 flex items-center justify-center">✕</button>
+          </div>
+          <form onsubmit="submitMistake(event)" class="space-y-2.5 text-[13px]">
+            <div class="grid grid-cols-2 gap-2">
+              <select name="skill" class="rounded-xl bg-slate-100 dark:bg-zinc-800 px-3 py-2.5 outline-none">
+                <option>Listening</option>
+                <option>Reading</option>
+                <option>Writing</option>
+                <option>Speaking</option>
+              </select>
+              <select name="why" class="rounded-xl bg-slate-100 dark:bg-zinc-800 px-3 py-2.5 outline-none">
+                <option value="distractor">distractor</option>
+                <option value="paraphrase">paraphrase</option>
+                <option value="logic">logic</option>
+                <option value="grammar">grammar</option>
+                <option value="timing">timing</option>
+                <option value="vocab">vocab</option>
+              </select>
+            </div>
+            <input name="date" placeholder="Дата / тест (напр. Cambridge 18 T1)" class="w-full rounded-xl bg-slate-100 dark:bg-zinc-800 px-3 py-2.5 outline-none" />
+            <input name="task" required placeholder="Вопрос / задание" class="w-full rounded-xl bg-slate-100 dark:bg-zinc-800 px-3 py-2.5 outline-none" />
+            <input name="myError" required placeholder="В чём была ошибка" class="w-full rounded-xl bg-slate-100 dark:bg-zinc-800 px-3 py-2.5 outline-none" />
+            <textarea name="nextAction" required rows="2" placeholder="Что делать в следующий раз" class="w-full rounded-xl bg-slate-100 dark:bg-zinc-800 px-3 py-2 outline-none"></textarea>
+            <button type="submit" class="tap-scale w-full py-3 rounded-2xl bg-indigo-600 text-white font-bold text-[14px]">Сохранить ошибку</button>
+          </form>
+        </div>
+      `);
+    }
+
+    /*************************************************************
+     * EVENT ACTIONS
+     *************************************************************/
+    function changeDay(delta) {
+      const next = state.selectedDay + delta;
+      if (next >= 1 && next <= 20) {
+        state.selectedDay = next;
+        saveState();
+        render();
+      }
+    }
+
+    function jumpToDay(dayNum) {
+      state.selectedDay = dayNum;
+      state.activeTab = 'today';
+      saveState();
+      render();
+      document.getElementById('mainContent').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setTimeMode(mode) {
+      state.timeMode = mode;
+      saveState();
+      render();
+    }
+
+    function setPhaseFilter(phase) {
+      state.phaseFilter = phase;
+      saveState();
+      render();
+    }
+
+    function setWritingFilter(taskType) {
+      state.writingFilter = taskType;
+      saveState();
+      render();
+    }
+
+    function setMistakeFilter(skill) {
+      state.mistakeFilter = skill;
+      saveState();
+      render();
+    }
+
+    function toggleTask(taskId) {
+      state.checkedTasks[taskId] = !state.checkedTasks[taskId];
+      saveState();
+      render();
+    }
+
+    function toggleReminder(id) {
+      state.checkedReminders[id] = !state.checkedReminders[id];
+      saveState();
+      render();
+    }
+
+    function submitWritingLog(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const entry = {
+        id: 'wl-' + Date.now(),
+        taskType: fd.get('taskType'),
+        topic: fd.get('topic'),
+        original: fd.get('original'),
+        mentorComment: fd.get('mentorComment'),
+        revised: fd.get('revised'),
+        errorTag: fd.get('errorTag') || 'Writing Lab',
+        date: new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
+      };
+      state.writingLogs.unshift(entry);
+      state.writingFilter = entry.taskType;
+      saveState();
+      closeModal();
+      render();
+      showToast('Запись добавлена!');
+    }
+
+    function deleteWritingLog(id) {
+      state.writingLogs = state.writingLogs.filter(x => x.id !== id);
+      saveState();
+      render();
+    }
+
+    function submitMistake(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.mistakes.unshift({
+        id: 'm-' + Date.now(),
+        date: fd.get('date') || new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }),
+        skill: fd.get('skill'),
+        why: fd.get('why'),
+        task: fd.get('task'),
+        myError: fd.get('myError'),
+        nextAction: fd.get('nextAction')
+      });
+      saveState();
+      closeModal();
+      render();
+      showToast('Ошибка сохранена');
+    }
+
+    function deleteMistake(id) {
+      state.mistakes = state.mistakes.filter(x => x.id !== id);
+      saveState();
+      render();
+    }
+
+    /* Wire static controls */
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      state.darkMode = !state.darkMode;
+      applyTheme();
+      saveState();
     });
 
-    (async function init() {
-      if (localStorage.getItem('ielts_theme') === 'light') document.body.classList.add('light');
-      await openDB();
-      renderErrors();
-    })();
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        saveState();
+        render();
+        document.getElementById('mainContent').scrollTo({ top: 0 });
+      });
+    });
+
+    document.getElementById('modalOverlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modalOverlay') closeModal();
+    });
+
+    function updateClock() {
+      const el = document.getElementById('statusClock');
+      if (el) {
+        const now = new Date();
+        el.textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      }
+    }
+
+    // Boot
+    applyTheme();
+    updateClock();
+    setInterval(updateClock, 30000);
+    render();
   </script>
 </body>
 </html>
